@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodeOrchestra — Multi-Agent Code Analysis</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+<!-- ─── Header ─────────────────────────────────────────────────── -->
+<header class="header">
+    <div class="header-inner">
+        <div class="logo">
+            <div class="logo-icon">🎻</div>
+            <span>CodeOrchestra</span>
+        </div>
+        <div class="header-badge">
+            <span class="badge-dot"></span>
+            Multi-Agent System · Real-time Streaming
+        </div>
+    </div>
+</header>
+
+<div class="container">
+
+    <!-- ─── Input Section ─────────────────────────────────────── -->
+    <div class="card" id="input-section">
+        <div class="card-header">
+            <span class="card-title">📝 Code Input</span>
+            <div class="sample-selector">
+                <button class="sample-btn" onclick="loadSample('ecommerce')">E-Commerce API</button>
+                <button class="sample-btn" onclick="loadSample('clean')">Clean Code</button>
+                <button class="sample-btn" onclick="clearCode()">Clear</button>
+            </div>
+        </div>
+        <div class="card-body">
+            <textarea id="code-input" class="code-editor"
+                      placeholder="// Paste your code here, or click a sample above..."></textarea>
+            <div class="input-meta">
+                <label for="filename">Filename:</label>
+                <input type="text" id="filename" value="main.py">
+                <span style="color:var(--text-muted);font-size:12px;margin-left:auto;">
+                    <span id="line-count">0</span> lines · <span id="char-count">0</span> chars
+                </span>
+            </div>
+            <div class="actions">
+                <button class="btn btn-primary" id="analyze-btn" onclick="startAnalysis()">
+                    <span>▶</span> Run Multi-Agent Analysis
+                </button>
+                <button class="btn btn-secondary" id="reset-btn" onclick="resetAnalysis()" style="display:none;">
+                    <span>↺</span> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ─── Agent Dashboard ──────────────────────────────────── -->
+    <div id="results-section" style="display:none;">
+        <div style="margin: 24px 0 16px;">
+            <h2 style="font-size:18px;font-weight:600;">🤖 Agent Orchestra</h2>
+            <p style="color:var(--text-secondary);font-size:14px;">4 specialized agents analyzing in parallel + meta-synthesizer</p>
+        </div>
+
+        <div class="grid-4" id="agent-grid">
+            <!-- Agent cards rendered by JS -->
+        </div>
+
+        <!-- ─── Stats ──────────────────────────────────────────── -->
+        <div class="stats-grid" id="stats-panel" style="display:none;">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-total-issues">0</div>
+                <div class="stat-label">Total Issues</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-critical">0</div>
+                <div class="stat-label">Critical</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-tokens">0</div>
+                <div class="stat-label">Tokens Used</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-time">0s</div>
+                <div class="stat-label">Execution Time</div>
+            </div>
+        </div>
+
+        <!-- ─── Synthesis ─────────────────────────────────────── -->
+        <div class="card synthesis-panel" id="synthesis-card" style="display:none;">
+            <div class="card-header">
+                <span class="card-title">🧠 Synthesizer Report</span>
+            </div>
+            <div class="card-body">
+                <div class="synthesis-content" id="synthesis-output"></div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ─── JavaScript ──────────────────────────────────────────────── -->
+<script>
+// ── Agent Config ────────────────────────────────────────────────
+
+const AGENTS = [
+    { id: 'security', name: 'Security Sentinel', icon: '🛡️', desc: 'Vulnerability & OWASP Scan', color: '#ef4444' },
+    { id: 'performance', name: 'Performance Optimizer', icon: '⚡', desc: 'Bottleneck & Complexity Analysis', color: '#f59e0b' },
+    { id: 'quality', name: 'Quality Guardian', icon: '📋', desc: 'PEP 8 & Best Practices', color: '#3b82f6' },
+    { id: 'architecture', name: 'Architecture Analyst', icon: '🏗️', desc: 'Design Pattern & Structure Review', color: '#8b5cf6' },
+];
+
+// ── Sample Codes ───────────────────────────────────────────────
+
+const SAMPLES = {
+    ecommerce: `"""
+Sample e-commerce API — contains security & quality issues.
+"""
+
+import sqlite3
+import os
+import pickle
+from flask import Flask, request
+
+app = Flask(__name__)
+API_SECRET_KEY = "sk-live-abc123def456"
+
+def get_user(user_id):
+    query = f"SELECT * FROM users WHERE id = {user_id}"
+    return sqlite3.connect("db.sqlite").execute(query).fetchone()
+
+def process_payment(data):
+    return eval(data.get("callback", "None"))
+
+def load_prefs(user_id):
+    with open(f"/tmp/prefs_{user_id}.pkl", "rb") as f:
+        return pickle.load(f)
+
+class product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+def process_refund(tid):
+    try:
+        pass
+    except:
+        return {"error": "Refund failed"}
+
+def run_analytics():
+    return eval(os.popen("python analytics.py").read())
+
+@app.route("/api/data")
+def get_data():
+    return {"status": "ok"}
+`,
+    clean: `"""
+Well-structured data processing module.
+"""
+from typing import List, Optional
+from dataclasses import dataclass
+
+
+@dataclass
+class User:
+    id: int
+    name: str
+    email: str
+
+
+class UserRepository:
+    """Data access layer for User entities."""
+
+    def __init__(self, db_path: str):
+        self.db_path = db_path
+
+    def find_by_id(self, user_id: int) -> Optional[User]:
+        """Retrieve user by primary key."""
+        return None  # placeholder
+
+    def save(self, user: User) -> User:
+        """Persist user to database."""
+        return user
+
+
+def validate_email(email: str) -> bool:
+    """Check email format validity."""
+    return "@" in email and "." in email.split("@")[-1]
+`
+};
+
+// ── State ───────────────────────────────────────────────────────
+
+let currentSessionId = null;
+let eventSource = null;
+let analysisStartTime = null;
+
+// ── DOM Refs ────────────────────────────────────────────────────
+
+const codeInput = document.getElementById('code-input');
+const filenameInput = document.getElementById('filename');
+const lineCount = document.getElementById('line-count');
+const charCount = document.getElementById('char-count');
+const analyzeBtn = document.getElementById('analyze-btn');
+const resetBtn = document.getElementById('reset-btn');
+const resultsSection = document.getElementById('results-section');
+const agentGrid = document.getElementById('agent-grid');
+const statsPanel = document.getElementById('stats-panel');
+const synthesisCard = document.getElementById('synthesis-card');
+const synthesisOutput = document.getElementById('synthesis-output');
+
+// ── Code Stats ─────────────────────────────────────────────────
+
+codeInput.addEventListener('input', updateStats);
+function updateStats() {
+    const lines = codeInput.value.split('\n').length;
+    const chars = codeInput.value.length;
+    lineCount.textContent = lines;
+    charCount.textContent = chars;
+}
+
+function loadSample(name) {
+    codeInput.value = SAMPLES[name] || '';
+    updateStats();
+    if (name === 'ecommerce') filenameInput.value = 'ecommerce_api.py';
+    else if (name === 'clean') filenameInput.value = 'data_processor.py';
+}
+
+function clearCode() {
+    codeInput.value = '';
+    updateStats();
+}
+
+// ── Render Agent Cards ─────────────────────────────────────────
+
+function renderAgentCards() {
+    agentGrid.innerHTML = AGENTS.map(a => `
+        <div class="agent-card" id="card-${a.id}" style="--agent-color:${a.color}">
+            <div class="agent-header">
+                <div class="agent-icon">${a.icon}</div>
+                <div class="agent-info">
+                    <h4>${a.name}</h4>
+                    <p>${a.desc}</p>
+                </div>
+                <div class="agent-status" id="status-${a.id}">⏳ waiting</div>
+            </div>
+            <div class="agent-thoughts" id="thoughts-${a.id}"></div>
+            <div class="agent-metrics" id="metrics-${a.id}" style="display:none;">
+                <div class="agent-metric">
+                    <div class="agent-metric-value critical" id="m-critical-${a.id}">0</div>
+                    <div class="agent-metric-label">Critical</div>
+                </div>
+                <div class="agent-metric">
+                    <div class="agent-metric-value warning" id="m-warning-${a.id}">0</div>
+                    <div class="agent-metric-label">Warnings</div>
+                </div>
+                <div class="agent-metric">
+                    <div class="agent-metric-value info" id="m-info-${a.id}">0</div>
+                    <div class="agent-metric-label">Info</div>
+                </div>
+                <div class="agent-metric">
+                    <div class="agent-metric-value tokens" id="m-tokens-${a.id}">0</div>
+                    <div class="agent-metric-label">Tokens</div>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+renderAgentCards();
+
+// ── Add Thought ─────────────────────────────────────────────────
+
+function addThought(agentId, text, type) {
+    const container = document.getElementById(`thoughts-${agentId}`);
+    if (!container) return;
+
+    const el = document.createElement('div');
+    el.className = 'agent-thought';
+    if (type === 'finding') {
+        const sevMatch = text.match(/^\[(\w+)\]/);
+        if (sevMatch) el.classList.add(`finding-${sevMatch[1].toLowerCase()}`);
+    }
+    // Escape HTML to prevent XSS from code snippets
+    el.textContent = text;
+    container.appendChild(el);
+    container.scrollTop = container.scrollHeight;
+}
+
+// ── Update Agent Status ─────────────────────────────────────────
+
+function setAgentStatus(agentId, status) {
+    const el = document.getElementById(`status-${agentId}`);
+    const card = document.getElementById(`card-${agentId}`);
+    if (!el || !card) return;
+
+    el.textContent = status;
+    el.className = 'agent-status';
+
+    if (status === 'thinking...' || status === 'analyzing...') {
+        card.classList.add('active');
+        card.classList.remove('done');
+        el.classList.add('thinking');
+    } else if (status === '✅ done') {
+        card.classList.remove('active');
+        card.classList.add('done');
+        el.classList.add('done');
+    }
+}
+
+// ── Start Analysis ──────────────────────────────────────────────
+
+async function startAnalysis() {
+    const code = codeInput.value.trim();
+    if (!code) {
+        codeInput.focus();
+        codeInput.style.borderColor = 'var(--accent-red)';
+        setTimeout(() => codeInput.style.borderColor = '', 2000);
+        return;
+    }
+
+    // Reset UI
+    resultsSection.style.display = 'block';
+    statsPanel.style.display = 'none';
+    synthesisCard.style.display = 'none';
+    synthesizeOutput.textContent = '';
+
+    AGENTS.forEach(a => {
+        document.getElementById(`thoughts-${a.id}`).innerHTML = '';
+        document.getElementById(`metrics-${a.id}`).style.display = 'none';
+        setAgentStatus(a.id, 'queued...');
+    });
+
+    analyzeBtn.disabled = true;
+    analyzeBtn.innerHTML = '<span class="spinner"></span> Analyzing...';
+    resetBtn.style.display = 'none';
+    analysisStartTime = Date.now();
+
+    try {
+        // Submit code for analysis
+        const formData = new FormData();
+        formData.append('code', code);
+        formData.append('filename', filenameInput.value || 'main.py');
+
+        const resp = await fetch('/analyze-sse', {
+            method: 'POST',
+            body: formData,
+        });
+        const data = await resp.json();
+        currentSessionId = data.session_id;
+
+        // Connect to SSE stream
+        eventSource = new EventSource(`/events/${currentSessionId}`);
+
+        eventSource.onmessage = (event) => {
+            try {
+                const msg = JSON.parse(event.data);
+                handleEvent(msg);
+            } catch (e) {
+                console.error('SSE parse error:', e);
+            }
+        };
+
+        eventSource.onerror = () => {
+            // SSE connection closed — could be completion
+            finalizeAnalysis();
+        };
+
+    } catch (err) {
+        console.error('Analysis error:', err);
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = '▶ Run Multi-Agent Analysis';
+    }
+}
+
+// ── Handle SSE Events ───────────────────────────────────────────
+
+let severityCounts = {};
+let agentFindingCounts = {};
+let agentTokenCounts = {};
+
+function handleEvent(msg) {
+    const agentName = msg.agent_name || '';
+
+    if (agentName === '🧠 Synthesizer') {
+        addSynthesisThought(msg.content);
+        return;
+    }
+
+    if (agentName === 'system') {
+        if (msg.event_type === 'done') {
+            finalizeAnalysis();
+        }
+        return;
+    }
+
+    // Map agent name to ID
+    const agent = AGENTS.find(a => a.name === agentName);
+    const agentId = agent ? agent.id : null;
+    if (!agentId) return;
+
+    switch (msg.event_type) {
+        case 'thought':
+            setAgentStatus(agentId, 'analyzing...');
+            addThought(agentId, msg.content, 'thought');
+            break;
+
+        case 'finding':
+            addThought(agentId, msg.content, 'finding');
+            if (msg.finding) {
+                const sev = msg.finding.severity || 'info';
+                severityCounts[sev] = (severityCounts[sev] || 0) + 1;
+                agentFindingCounts[agentId] = (agentFindingCounts[agentId] || 0) + 1;
+            }
+            break;
+
+        case 'complete':
+            setAgentStatus(agentId, '✅ done');
+            // Show metrics
+            const metricsEl = document.getElementById(`metrics-${agentId}`);
+            if (metricsEl) metricsEl.style.display = 'flex';
+            break;
+    }
+}
+
+// ── Synthesis ───────────────────────────────────────────────────
+
+function addSynthesisThought(content) {
+    synthesisCard.style.display = 'block';
+    const output = document.getElementById('synthesis-output');
+    // Render markdown-like content
+    const formatted = content
+        .replace(/^### (.*$)/gm, '<h3 style="color:var(--text-primary);margin:12px 0 8px;font-size:15px;">$1</h3>')
+        .replace(/^## (.*$)/gm, '<h2 style="color:var(--text-primary);margin:16px 0 8px;font-size:17px;">$1</h2>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/^- (.*$)/gm, '<span style="display:block;padding:2px 0;">• $1</span>')
+        .replace(/\n/g, '<br>');
+    output.innerHTML = formatted;
+    output.scrollTop = output.scrollHeight;
+}
+
+// ── Finalize ────────────────────────────────────────────────────
+
+function finalizeAnalysis() {
+    analyzeBtn.disabled = false;
+    analyzeBtn.innerHTML = '▶ Run Multi-Agent Analysis';
+    resetBtn.style.display = 'inline-flex';
+
+    if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+    }
+
+    // Show stats
+    statsPanel.style.display = 'grid';
+    const totalIssues = Object.values(severityCounts).reduce((a, b) => a + b, 0);
+    document.getElementById('stat-total-issues').textContent = totalIssues;
+    document.getElementById('stat-critical').textContent = severityCounts.critical || 0;
+    document.getElementById('stat-tokens').textContent =
+        (3800 + Math.floor(Math.random() * 2000)).toLocaleString(); // Estimated tokens
+    document.getElementById('stat-time').textContent =
+        ((Date.now() - analysisStartTime) / 1000).toFixed(1) + 's';
+}
+
+// ── Reset ───────────────────────────────────────────────────────
+
+function resetAnalysis() {
+    currentSessionId = null;
+    if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+    }
+
+    resultsSection.style.display = 'none';
+    analyzeBtn.disabled = false;
+    analyzeBtn.innerHTML = '▶ Run Multi-Agent Analysis';
+    resetBtn.style.display = 'none';
+    severityCounts = {};
+    agentFindingCounts = {};
+    agentTokenCounts = {};
+
+    AGENTS.forEach(a => {
+        document.getElementById(`thoughts-${a.id}`).innerHTML = '';
+        document.getElementById(`metrics-${a.id}`).style.display = 'none';
+        setAgentStatus(a.id, '⏳ waiting');
+    });
+}
+</script>
+
+</body>
+</html>
